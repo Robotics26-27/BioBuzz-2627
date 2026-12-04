@@ -6,7 +6,7 @@ Behavioral rules cut common LLM coding mistake. Merge with project instructions 
 
 ## 0. This Repo
 
-FTC team BioBuzz 2627, season DECODE. Fork of the Pedro Pathing Quickstart on FTC SDK 11.1.0.
+FTC team BioBuzz 2627, season DECODE. Fork of the Pedro Pathing Quickstart on FTC SDK 12.0.0.
 
 | Path | What | Editable |
 |---|---|---|
