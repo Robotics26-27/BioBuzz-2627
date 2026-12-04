@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.Opmodes;
 
+import com.bylazar.gamepad.PanelsGamepad;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
@@ -10,7 +12,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 /**
  * Field centric mecanum drive + 3-motor intake + single flywheel, feed gated on flywheel speed.
  *
- * CONTROLLER MAP (Logitech F310 in XInput mode, switch on the back set to "X"; gamepad1)
+ * CONTROLLER MAP (gamepad1 on Driver Hub, or a gamepad plugged into the computer via Panels)
  *   left stick          drive, field relative
  *   right stick X       turn
  *   BACK                reset IMU heading (point robot away from driver first)
@@ -24,9 +26,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  *   (manual intake buttons are ignored while shooting; priority is the order above)
  *
  * Hardware config names -- must match the Driver Station config exactly:
- *   Drive:    LeftFront, LeftBack, RightFront, RightBack, imu
- *   Intake:   Intake1, Intake2, Intake3
- *   Flywheel: PollenLauncher
+ *   Control Hub:   RightBack (0), RightFront (1), LeftFront (2), LeftBack (3), imu (I2C bus 0)
+ *   Expansion Hub: Intake1 (0), Intake2 (1), Intake3 (2), PollenLauncher (3)
  */
 @TeleOp(name = "BioBuzz State TeleOp", group = "TeleOp")
 public class BioBuzzStateTeleOp extends OpMode {
@@ -39,6 +40,7 @@ public class BioBuzzStateTeleOp extends OpMode {
 
     private State state = State.IDLE;
     private boolean prespin = false;
+    private boolean lastY = false;
 
     @Override
     public void init() {
@@ -56,18 +58,23 @@ public class BioBuzzStateTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        if (gamepad1.back) {
+        // Driver Hub gamepad1 merged with the Panels browser gamepad, so either can drive.
+        Gamepad g1 = PanelsGamepad.INSTANCE.getFirstManager().asCombinedFTCGamepad(gamepad1);
+
+        if (g1.back) {
             drive.resetHeading();
         }
 
         // turn negated: on the real robot stick-left was turning right
-        drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        drive.drive(-g1.left_stick_y, g1.left_stick_x, -g1.right_stick_x);
 
-        if (gamepad1.yWasPressed()) {
+        // Manual edge detect: asCombinedFTCGamepad returns a new Gamepad each call, so yWasPressed() can't track.
+        if (g1.y && !lastY) {
             prespin = !prespin;
         }
+        lastY = g1.y;
 
-        if (gamepad1.right_trigger > 0.5) {
+        if (g1.right_trigger > 0.5) {
             flywheel.spinUp();
             // shortcut: feed latches once at speed; if shots get inconsistent, drop back to SPINNING_UP when !isAtSpeed()
             if (state != State.SHOOTING) {
@@ -86,15 +93,15 @@ public class BioBuzzStateTeleOp extends OpMode {
                 flywheel.stop();
             }
 
-            if (gamepad1.right_bumper) {
+            if (g1.right_bumper) {
                 intake.intakeFront(1);
-            } else if (gamepad1.a) {
+            } else if (g1.a) {
                 intake.intakeFront(-1);
-            } else if (gamepad1.left_bumper) {
+            } else if (g1.left_bumper) {
                 intake.intakeBack(1);
-            } else if (gamepad1.b) {
+            } else if (g1.b) {
                 intake.intakeBack(-1);
-            } else if (gamepad1.left_trigger > 0.5) {
+            } else if (g1.left_trigger > 0.5) {
                 intake.reverseAll();
             } else {
                 intake.stop();
