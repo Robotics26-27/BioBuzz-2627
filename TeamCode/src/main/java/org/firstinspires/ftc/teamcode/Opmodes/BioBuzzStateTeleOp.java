@@ -65,8 +65,8 @@ public class BioBuzzStateTeleOp extends OpMode {
             drive.resetHeading();
         }
 
-        // turn negated: on the real robot stick-left was turning right
-        drive.drive(-g1.left_stick_y, g1.left_stick_x, -g1.right_stick_x);
+        // turn not negated: with current wheel directions, negating made stick-left turn right
+        drive.drive(-g1.left_stick_y, g1.left_stick_x, g1.right_stick_x);
 
         // Manual edge detect: asCombinedFTCGamepad returns a new Gamepad each call, so yWasPressed() can't track.
         if (g1.y && !lastY) {
