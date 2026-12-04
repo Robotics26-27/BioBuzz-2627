@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
@@ -88,7 +89,7 @@ public class AprilTagTracking extends OpMode {
 
     @Override
     public void loop() {
-        AprilTagDetection target = findTarget();
+        AprilTagSingleDetection target = findTarget();
         boolean aligning = target != null && gamepad1.left_bumper;
 
         if (aligning) {
@@ -132,14 +133,19 @@ public class AprilTagTracking extends OpMode {
      * First detection matching TARGET_TAG_ID that also has pose data. Detections without
      * metadata have a null ftcPose -- reading it would throw, so they are skipped.
      */
-    private AprilTagDetection findTarget() {
+    private AprilTagSingleDetection findTarget() {
         List<AprilTagDetection> detections = aprilTag.getDetections();
         for (AprilTagDetection detection : detections) {
-            if (detection.metadata == null) {
+            // SDK 12: id/metadata live on single-tag detections; skip clusters.
+            if (!(detection instanceof AprilTagSingleDetection)) {
                 continue;
             }
-            if (TARGET_TAG_ID < 0 || detection.id == TARGET_TAG_ID) {
-                return detection;
+            AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+            if (single.metadata == null) {
+                continue;
+            }
+            if (TARGET_TAG_ID < 0 || single.id == TARGET_TAG_ID) {
+                return single;
             }
         }
         return null;
