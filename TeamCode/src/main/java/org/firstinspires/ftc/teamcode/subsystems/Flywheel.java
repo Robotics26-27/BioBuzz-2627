@@ -14,8 +14,8 @@ public class Flywheel {
     // TUNE ON ROBOT: placeholders, not measured values.
     /** Encoder counts per output revolution. 28 is a bare goBILDA/REV motor (no gearbox). */
     public static final double TICKS_PER_REV = 28.0;
-    /** Default 4250; TeleOp D-pad adjusts it live. */
-    public double targetRpm = 4250.0;
+    /** Default 3850 (tested sweet spot); TeleOp D-pad adjusts it live. */
+    public double targetRpm = 3850.0;
     /** How close to target counts as ready to fire. */
     public static final double RPM_TOLERANCE = 60.0;
 

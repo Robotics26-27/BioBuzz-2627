@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  *   right stick X       turn
  *   X or BACK           reset IMU heading (point robot away from driver first)
  *   Y (tap)             toggle flywheel prespin (keeps wheel running between shots)
- *   D-pad up / down     flywheel target RPM +100 / -100 (default 4250)
+ *   D-pad up / down     flywheel target RPM +100 / -100 (default 3850)
  *   right trigger       hold: shoot (spin up, feed only once at speed)
  *   right bumper        intake 1+2 IN
  *   A                   intake 1+2 OUT
