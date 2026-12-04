@@ -7,14 +7,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /**
  * Velocity-controlled launcher flywheel ("PollenLauncher" motor).
- * Holds TARGET_RPM with velocity PIDF so repeated shots do not drop the wheel speed.
+ * Holds targetRpm with velocity PIDF so repeated shots do not drop the wheel speed.
  */
 public class Flywheel {
 
     // TUNE ON ROBOT: placeholders, not measured values.
     /** Encoder counts per output revolution. 28 is a bare goBILDA/REV motor (no gearbox). */
     public static final double TICKS_PER_REV = 28.0;
-    public static final double TARGET_RPM = 3000.0;
+    /** Default 4250; TeleOp D-pad adjusts it live. */
+    public double targetRpm = 4250.0;
     /** How close to target counts as ready to fire. */
     public static final double RPM_TOLERANCE = 60.0;
 
@@ -41,9 +42,9 @@ public class Flywheel {
         motor.setVelocityPIDFCoefficients(VELOCITY_P, VELOCITY_I, VELOCITY_D, VELOCITY_F);
     }
 
-    /** Spin up to TARGET_RPM. Call stop() to let it coast down. */
+    /** Spin up to targetRpm. Call stop() to let it coast down. */
     public void spinUp() {
-        motor.setVelocity(rpmToTicksPerSecond(TARGET_RPM));
+        motor.setVelocity(rpmToTicksPerSecond(targetRpm));
         spinning = true;
     }
 
@@ -62,9 +63,9 @@ public class Flywheel {
         return ticksPerSecondToRpm(motor.getVelocity());
     }
 
-    /** True when commanded to spin and measured speed is within RPM_TOLERANCE of TARGET_RPM. */
+    /** True when commanded to spin and measured speed is within RPM_TOLERANCE of targetRpm. */
     public boolean isAtSpeed() {
-        return spinning && Math.abs(getRpm() - TARGET_RPM) < RPM_TOLERANCE;
+        return spinning && Math.abs(getRpm() - targetRpm) < RPM_TOLERANCE;
     }
 
     private static double rpmToTicksPerSecond(double rpm) {

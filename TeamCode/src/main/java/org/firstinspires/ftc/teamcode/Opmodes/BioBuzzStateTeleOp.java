@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  *   right stick X       turn
  *   X or BACK           reset IMU heading (point robot away from driver first)
  *   Y (tap)             toggle flywheel prespin (keeps wheel running between shots)
+ *   D-pad up / down     flywheel target RPM +100 / -100 (default 4250)
  *   right trigger       hold: shoot (spin up, feed only once at speed)
  *   right bumper        intake 1+2 IN
  *   A                   intake 1+2 OUT
@@ -41,6 +42,8 @@ public class BioBuzzStateTeleOp extends OpMode {
     private State state = State.IDLE;
     private boolean prespin = false;
     private boolean lastY = false;
+    private boolean lastDpadUp = false;
+    private boolean lastDpadDown = false;
 
     @Override
     public void init() {
@@ -73,6 +76,15 @@ public class BioBuzzStateTeleOp extends OpMode {
             prespin = !prespin;
         }
         lastY = g1.y;
+
+        if (g1.dpad_up && !lastDpadUp) {
+            flywheel.targetRpm += 100;
+        }
+        if (g1.dpad_down && !lastDpadDown) {
+            flywheel.targetRpm -= 100;
+        }
+        lastDpadUp = g1.dpad_up;
+        lastDpadDown = g1.dpad_down;
 
         if (g1.right_trigger > 0.5) {
             flywheel.spinUp();
@@ -110,7 +122,8 @@ public class BioBuzzStateTeleOp extends OpMode {
 
         telemetry.addData("State", state);
         telemetry.addData("Prespin", prespin);
-        telemetry.addData("Flywheel RPM", "%.0f / %.0f", flywheel.getRpm(), Flywheel.TARGET_RPM);
+        telemetry.addData("Target RPM (dpad up/down)", "%.0f", flywheel.targetRpm);
+        telemetry.addData("Flywheel RPM", "%.0f / %.0f", flywheel.getRpm(), flywheel.targetRpm);
         telemetry.addData("Heading (deg)", "%.1f", drive.getHeadingDegrees());
     }
 
