@@ -24,12 +24,17 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  * Hardware config names used here -- change them to match the Driver Station config:
  *   front_left_drive, front_right_drive, back_left_drive, back_right_drive, imu
  *
- * Note: if you are already running Pedro Pathing, you get field centric for free with
- * follower.setTeleOpDrive(forward, lateral, turn, false) -- the last arg is "robotCentric".
- * This OpMode exists so you can drive without a tuned follower.
+ * Paired with FieldCentricTeleOpPedro, which does the same job through the follower and
+ * is about half the length. The reason to keep this version: it needs nothing but four
+ * motors and the hub, so it drives before Constants.java has ever been tuned. Once the
+ * follower is tuned, prefer the Pedro one -- it reuses tuned gains and there is no hand
+ * written wheel mixing to get a sign wrong in.
+ *
+ * Heading comes from the IMU alone here, so it drifts over a match and resetYaw is the
+ * only cure. The Pedro version reads heading from the localizer instead.
  */
-@TeleOp(name = "Example: Field Centric TeleOp", group = "Examples")
-public class FieldCentricTeleOp extends OpMode {
+@TeleOp(name = "Example: Field Centric (IMU)", group = "Examples")
+public class FieldCentricTeleOpImu extends OpMode {
 
     /** Multiplier applied to every wheel while the slow mode trigger is held. */
     private static final double SLOW_MODE_SCALE = 0.35;
