@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Intake {
 
     // Placeholders, tune on robot
-    public static final double INTAKE_POWER = 0.8;   // intake 1+2 when collecting
+    public static final double INTAKE_POWER = 0.4;   // intake 1+2 when collecting
     public static final double TRANSFER_POWER = 0.8; // intake 2+3 when moving balls toward flywheel manually
     public static final double SHOOT_POWER_12 = 0.9; // intake 1 and 2 while shooting
     public static final double SHOOT_POWER_3 = 1.0;  // intake 3 while shooting, fastest

@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  * CONTROLLER MAP (gamepad1 on Driver Hub, or a gamepad plugged into the computer via Panels)
  *   left stick          drive, field relative
  *   right stick X       turn
- *   BACK                reset IMU heading (point robot away from driver first)
+ *   X or BACK           reset IMU heading (point robot away from driver first)
  *   Y (tap)             toggle flywheel prespin (keeps wheel running between shots)
  *   right trigger       hold: shoot (spin up, feed only once at speed)
  *   right bumper        intake 1+2 IN
@@ -61,7 +61,7 @@ public class BioBuzzStateTeleOp extends OpMode {
         // Driver Hub gamepad1 merged with the Panels browser gamepad, so either can drive.
         Gamepad g1 = PanelsGamepad.INSTANCE.getFirstManager().asCombinedFTCGamepad(gamepad1);
 
-        if (g1.back) {
+        if (g1.back || g1.x) {
             drive.resetHeading();
         }
 
